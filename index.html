@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análise Pastoral - Paróquia São Daniel Comboni</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        /* Header fixo */
+        .mobile-header {
+            background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
+            color: white;
+            padding: 20px 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .mobile-header h1 {
+            font-size: 18px;
+            margin-bottom: 5px;
+            line-height: 1.3;
+        }
+        
+        .mobile-header .subtitle {
+            font-size: 14px;
+            color: #bdc3c7;
+            margin-bottom: 5px;
+        }
+        
+        .parish-name {
+            color: #1abc9c;
+            font-weight: bold;
+        }
+        
+        /* Navegação por abas */
+        .tab-navigation {
+            display: flex;
+            overflow-x: auto;
+            background-color: white;
+            position: sticky;
+            top: 125px;
+            z-index: 90;
+            border-bottom: 1px solid #eaeaea;
+            padding: 0 5px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .tab-navigation::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .tab-button {
+            flex: 0 0 auto;
+            background: none;
+            border: none;
+            color: #555;
+            padding: 15px 12px;
+            cursor: pointer;
+            font-size: 13px;
+            white-space: nowrap;
+            position: relative;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 80px;
+        }
+        
+        .tab-button i {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .tab-button.active {
+            font-weight: bold;
+        }
+        
+        /* Cores diferentes para cada aba */
+        .tab-button[data-tab="overview"].active {
+            color: #3498db;
+            border-bottom-color: #3498db;
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+        
+        .tab-button[data-tab="pastorais"].active {
+            color: #2ecc71;
+            border-bottom-color: #2ecc71;
+            background-color: rgba(46, 204, 113, 0.05);
+        }
+        
+        .tab-button[data-tab="comunidades"].active {
+            color: #e74c3c;
+            border-bottom-color: #e74c3c;
+            background-color: rgba(231, 76, 60, 0.05);
+        }
+        
+        .tab-button[data-tab="comparison"].active {
+            color: #9b59b6;
+            border-bottom-color: #9b59b6;
+            background-color: rgba(155, 89, 182, 0.05);
+        }
+        
+        .tab-button[data-tab="recommendations"].active {
+            color: #f39c12;
+            border-bottom-color: #f39c12;
+            background-color: rgba(243, 156, 18, 0.05);
+        }
+        
+        /* Conteúdo das abas */
+        .tab-content {
+            display: none;
+            padding: 20px 15px;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Cores da legenda */
+        .tab-colors-info {
+            display: flex;
+            overflow-x: auto;
+            padding: 15px;
+            background-color: #f8f9fa;
+            margin-top: 5px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .tab-colors-info::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .color-info-item {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 500;
+            margin-right: 15px;
+            white-space: nowrap;
+        }
+        
+        .color-badge {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 6px;
+            flex-shrink: 0;
+        }
+        
+        .overview-color { background-color: #3498db; }
+        .pastorais-color { background-color: #2ecc71; }
+        .comunidades-color { background-color: #e74c3c; }
+        .comparison-color { background-color: #9b59b6; }
+        .recommendations-color { background-color: #f39c12; }
+        
+        /* Seções e títulos */
+        .section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .section:last-child {
+            border-bottom: none;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-top: 0;
+            font-size: 20px;
+            position: relative;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        h2::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            border-radius: 2px;
+        }
+        
+        /* Cores dos títulos correspondentes às abas */
+        #overview h2::after { background-color: #3498db; }
+        #pastorais h2::after { background-color: #2ecc71; }
+        #comunidades h2::after { background-color: #e74c3c; }
+        #comparison h2::after { background-color: #9b59b6; }
+        #recommendations h2::after { background-color: #f39c12; }
+        
+        /* Cards de estatísticas */
+        .stats-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border-top: 5px solid #1abc9c;
+        }
+        
+        .stat-card h3 {
+            margin-top: 0;
+            font-size: 13px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+        
+        .stat-desc {
+            font-size: 14px;
+            color: #7f8c8d;
+            line-height: 1.5;
+        }
+        
+        /* Gráficos */
+        .chart-container {
+            height: 300px;
+            margin: 25px 0;
+            position: relative;
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Comparação em grid para mobile */
+        .comparison-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .comparison-column {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .comparison-column h3 {
+            text-align: center;
+            color: #2c3e50;
+            margin-top: 0;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            font-size: 18px;
+            position: relative;
+        }
+        
+        .comparison-column h3::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 3px;
+            border-radius: 1.5px;
+        }
+        
+        #overview .comparison-column h3::after { background-color: #3498db; }
+        #pastorais .comparison-column h3::after { background-color: #2ecc71; }
+        #comunidades .comparison-column h3::after { background-color: #e74c3c; }
+        #comparison .comparison-column h3::after { background-color: #9b59b6; }
+        #recommendations .comparison-column h3::after { background-color: #f39c12; }
+        
+        /* Listas */
+        ul, ol {
+            padding-left: 20px;
+        }
+        
+        li {
+            margin-bottom: 12px;
+            line-height: 1.6;
+            padding-left: 5px;
+        }
+        
+        /* Destaques */
+        .highlight {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #1abc9c;
+            margin: 20px 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .highlight h3 {
+            margin-top: 0;
+            color: #16a085;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        /* Botões de ação */
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .action-button {
+            background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .action-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        #exportPdf {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+        
+        #printBtn {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: #7f8c8d;
+            font-size: 13px;
+            border-top: 1px solid #eee;
+            margin-top: 30px;
+            background-color: #f8f9fa;
+            line-height: 1.5;
+        }
+        
+        /* Legenda para gráficos */
+        .legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .legend-color {
+            width: 18px;
+            height: 18px;
+            margin-right: 8px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        
+        /* Estilos para impressão */
+        @media print {
+            .mobile-header, .tab-navigation, .tab-colors-info, .button-container {
+                display: none !important;
+            }
+            
+            .tab-content {
+                display: block !important;
+                padding: 0;
+            }
+            
+            body {
+                background-color: white;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Cabeçalho móvel -->
+    <div class="mobile-header">
+        <h1>Análise Pastoral - Paróquia São Daniel Comboni</h1>
+        <div class="subtitle">Dashboard de análise das respostas das <span class="parish-name">Pastorais e Comunidades</span></div>
+        <div class="subtitle">Total: 17 Pastorais e 14 Comunidades respondentes</div>
+    </div>
+    
+    <!-- Legenda de cores -->
+    <div class="tab-colors-info">
+        <div class="color-info-item">
+            <span class="color-badge overview-color"></span>
+            Visão Geral
+        </div>
+        <div class="color-info-item">
+            <span class="color-badge pastorais-color"></span>
+            Pastorais
+        </div>
+        <div class="color-info-item">
+            <span class="color-badge comunidades-color"></span>
+            Comunidades
+        </div>
+        <div class="color-info-item">
+            <span class="color-badge comparison-color"></span>
+            Comparação
+        </div>
+        <div class="color-info-item">
+            <span class="color-badge recommendations-color"></span>
+            Recomendações
+        </div>
+    </div>
+    
+    <!-- Navegação por abas -->
+    <div class="tab-navigation">
+        <button class="tab-button active" data-tab="overview">
+            <i class="fas fa-chart-pie"></i>
+            <span>Visão Geral</span>
+        </button>
+        <button class="tab-button" data-tab="pastorais">
+            <i class="fas fa-users"></i>
+            <span>Pastorais</span>
+        </button>
+        <button class="tab-button" data-tab="comunidades">
+            <i class="fas fa-church"></i>
+            <span>Comunidades</span>
+        </button>
+        <button class="tab-button" data-tab="comparison">
+            <i class="fas fa-balance-scale"></i>
+            <span>Comparação</span>
+        </button>
+        <button class="tab-button" data-tab="recommendations">
+            <i class="fas fa-lightbulb"></i>
+            <span>Recomendações</span>
+        </button>
+    </div>
+    
+    <!-- Conteúdo da aba: Visão Geral -->
+    <div id="overview" class="tab-content active">
+        <div class="section">
+            <h2>Resumo Executivo</h2>
+            <p>Esta análise apresenta um diagnóstico completo das pastorais e comunidades da <strong>Paróquia São Daniel Comboni</strong>, baseado em questionários respondidos por 17 pastorais/movimentos e 14 comunidades. O objetivo é identificar pontos fortes, desafios e oportunidades para fortalecimento da ação pastoral paroquial.</p>
+            
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3>Pastorais Respondentes</h3>
+                    <div class="stat-value">17</div>
+                    <div class="stat-desc">15 pastorais + 2 grupos da Legião de Maria</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Comunidades Respondentes</h3>
+                    <div class="stat-value">14</div>
+                    <div class="stat-desc">Representação territorial ampla da paróquia</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Participação no CPP</h3>
+                    <div class="stat-value">82%</div>
+                    <div class="stat-desc">14 das 17 pastorais participam do Conselho Pastoral</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Possuem Documentação</h3>
+                    <div class="stat-value">88%</div>
+                    <div class="stat-desc">Definem identidade e organização formal</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Principais Desafios Identificados</h2>
+            <div class="comparison-grid">
+                <div class="comparison-column">
+                    <h3>Pastorais</h3>
+                    <ul>
+                        <li><span class="color-badge pastorais-color"></span> Falta de membros/comprometimento (9 grupos)</li>
+                        <li><span class="color-badge pastorais-color"></span> Formação insuficiente (7 grupos)</li>
+                        <li><span class="color-badge pastorais-color"></span> Recursos limitados (financeiros, humanos, materiais)</li>
+                        <li><span class="color-badge pastorais-color"></span> Articulação intercomunitária deficiente</li>
+                        <li><span class="color-badge pastorais-color"></span> Falta de apoio institucional</li>
+                    </ul>
+                </div>
+                
+                <div class="comparison-column">
+                    <h3>Comunidades</h3>
+                    <ul>
+                        <li><span class="color-badge comunidades-color"></span> Falta de engajamento (10 comunidades - 71%)</li>
+                        <li><span class="color-badge comunidades-color"></span> Falta de lideranças (6 comunidades - 43%)</li>
+                        <li><span class="color-badge comunidades-color"></span> Problemas de infraestrutura (5 comunidades - 36%)</li>
+                        <li><span class="color-badge comunidades-color"></span> Dificuldade com jovens (5 comunidades - 36%)</li>
+                        <li><span class="color-badge comunidades-color"></span> Falta de formação (4 comunidades - 29%)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Prioridades de Investimento</h2>
+            <div class="chart-container">
+                <canvas id="priorityChart"></canvas>
+            </div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #3498db"></div>
+                    <span>Pastorais</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #e74c3c"></div>
+                    <span>Comunidades</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Conteúdo da aba: Pastorais -->
+    <div id="pastorais" class="tab-content">
+        <div class="section">
+            <h2>Perfil das Pastorais</h2>
+            <p><strong>Total de respostas:</strong> 17 pastorais/movimentos (15 pastorais, pois 3 grupos de Legião de Maria responderam separadamente)</p>
+            
+            <div class="highlight">
+                <h3>Principais pastorais representadas:</h3>
+                <p>Dízimo, Catequese, Juventude, Liturgia, Batismo, Família, Menor, Comunicação</p>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="pastoralChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Documentação e Conhecimento Institucional</h2>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3>Possuem documentos</h3>
+                    <div class="stat-value">88%</div>
+                    <div class="stat-desc">Definem identidade e organização</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Conhecem o Diretório</h3>
+                    <div class="stat-value">76%</div>
+                    <div class="stat-desc">"Alguns membros" conhecem</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Consultam regularmente</h3>
+                    <div class="stat-value">12%</div>
+                    <div class="stat-desc">Apenas 2 grupos para decisões</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Não conhecem</h3>
+                    <div class="stat-value">24%</div>
+                    <div class="stat-desc">4 grupos: "Nenhum membro" conhece</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Principais Avanços Identificados</h2>
+            <ul>
+                <li><span class="color-badge pastorais-color"></span> <strong>Formação e capacitação</strong> (mencionada por 8 grupos)</li>
+                <li><span class="color-badge pastorais-color"></span> <strong>Articulação paroquial</strong> (citada por 6 grupos)</li>
+                <li><span class="color-badge pastorais-color"></span> <strong>Crescimento quantitativo</strong> (aumento de membros em 5 pastorais)</li>
+                <li><span class="color-badge pastorais-color"></span> <strong>Estruturação</strong> (criação de documentos, materiais e processos)</li>
+                <li><span class="color-badge pastorais-color"></span> <strong>Comunicação</strong> (melhorias na divulgação e presença digital)</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Conteúdo da aba: Comunidades -->
+    <div id="comunidades" class="tab-content">
+        <div class="section">
+            <h2>Perfil das Comunidades</h2>
+            <p><strong>Total de comunidades respondentes:</strong> 14</p>
+            
+            <div class="highlight">
+                <h3>Pastorais mais presentes nas comunidades:</h3>
+                <ul>
+                    <li><span class="color-badge comunidades-color"></span> <strong>Dízimo:</strong> 13 comunidades (93%)</li>
+                    <li><span class="color-badge comunidades-color"></span> <strong>Catequese:</strong> 13 comunidades (93%)</li>
+                    <li><span class="color-badge comunidades-color"></span> <strong>Batismo:</strong> 12 comunidades (86%)</li>
+                    <li><span class="color-badge comunidades-color"></span> <strong>Liturgia:</strong> 9 comunidades (64%)</li>
+                </ul>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="communityChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Conhecimento do Diretório Paroquial</h2>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3>Alguns membros conhecem</h3>
+                    <div class="stat-value">79%</div>
+                    <div class="stat-desc">11 comunidades</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Consultam para decisões</h3>
+                    <div class="stat-value">50%</div>
+                    <div class="stat-desc">7 comunidades</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Não consultam</h3>
+                    <div class="stat-value">50%</div>
+                    <div class="stat-desc">7 comunidades</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>Nenhum membro conhece</h3>
+                    <div class="stat-value">14%</div>
+                    <div class="stat-desc">2 comunidades</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Maiores Ameaças Percebidas</h2>
+            <ul>
+                <li><span class="color-badge comunidades-color"></span> <strong>Competição com outras igrejas:</strong> Crescimento evangélico (4 comunidades)</li>
+                <li><span class="color-badge comunidades-color"></span> <strong>Falta de padres:</strong> Possibilidade de saída dos Combonianos (2 comunidades)</li>
+                <li><span class="color-badge comunidades-color"></span> <strong>Envelhecimento da comunidade:</strong> Poucos jovens (3 comunidades)</li>
+                <li><span class="color-badge comunidades-color"></span> <strong>Eventos conflitantes:</strong> Programações na praça durante missas</li>
+                <li><span class="color-badge comunidades-color"></span> <strong>Infraestrutura precária:</strong> Risco elétrico, som alto do entorno</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Conteúdo da aba: Comparação -->
+    <div id="comparison" class="tab-content">
+        <div class="section">
+            <h2>Análise Comparativa</h2>
+            
+            <div class="comparison-grid">
+                <div class="comparison-column">
+                    <h3>Pontos Convergentes</h3>
+                    <ul>
+                        <li><span class="color-badge comparison-color"></span> <strong>Formação:</strong> Ambas identificam como necessidade prioritária</li>
+                        <li><span class="color-badge comparison-color"></span> <strong>Engajamento:</strong> Dificuldade em envolver novos membros</li>
+                        <li><span class="color-badge comparison-color"></span> <strong>Juventude:</strong> Desafio comum de atrair e manter jovens</li>
+                        <li><span class="color-badge comparison-color"></span> <strong>Comunicação:</strong> Necessidade de melhorar a divulgação</li>
+                        <li><span class="color-badge comparison-color"></span> <strong>Diretório Paroquial:</strong> Pouco conhecido e utilizado</li>
+                    </ul>
+                </div>
+                
+                <div class="comparison-column">
+                    <h3>Pontos Divergentes</h3>
+                    <ul>
+                        <li><span class="color-badge comparison-color"></span> Pastorais reportam mais estrutura documental</li>
+                        <li><span class="color-badge comparison-color"></span> Comunidades demonstram maior desconhecimento do Diretório</li>
+                        <li><span class="color-badge comparison-color"></span> Pastorais focam mais em articulação interna</li>
+                        <li><span class="color-badge comparison-color"></span> Comunidades focam mais em infraestrutura</li>
+                        <li><span class="color-badge comparison-color"></span> Pastorais têm maior participação no CPP</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Potencialidades Identificadas</h2>
+            <div class="comparison-grid">
+                <div class="comparison-column">
+                    <h3>Pastorais</h3>
+                    <ul>
+                        <li><span class="color-badge pastorais-color"></span> Alto nível de organização</li>
+                        <li><span class="color-badge pastorais-color"></span> Diversidade carismática</li>
+                        <li><span class="color-badge pastorais-color"></span> Capacidade de articulação</li>
+                        <li><span class="color-badge pastorais-color"></span> Disponibilidade para crescimento</li>
+                    </ul>
+                </div>
+                
+                <div class="comparison-column">
+                    <h3>Comunidades</h3>
+                    <ul>
+                        <li><span class="color-badge comunidades-color"></span> Capacidade de mobilização</li>
+                        <li><span class="color-badge comunidades-color"></span> Diversidade de carismas</li>
+                        <li><span class="color-badge comunidades-color"></span> Disponibilidade para crescimento</li>
+                        <li><span class="color-badge comunidades-color"></span> Consciência missionária</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Conteúdo da aba: Recomendações -->
+    <div id="recommendations" class="tab-content">
+        <div class="section">
+            <h2>Recomendações Estratégicas</h2>
+            
+            <div class="highlight">
+                <h3>Para as Pastorais:</h3>
+                <ol>
+                    <li><span class="color-badge recommendations-color"></span> <strong>Plano de formação paroquial:</strong> Sistema unificado de capacitação</li>
+                    <li><span class="color-badge recommendations-color"></span> <strong>Divulgação do Diretório:</strong> Sessões de estudo em todas as pastorais</li>
+                    <li><span class="color-badge recommendations-color"></span> <strong>Articulação interpastoral:</strong> Encontros regulares entre coordenadores</li>
+                    <li><span class="color-badge recommendations-color"></span> <strong>Plano de comunicação:</strong> Estratégia integrada de divulgação</li>
+                </ol>
+            </div>
+            
+            <div class="highlight">
+                <h3>Para as Comunidades:</h3>
+                <ol>
+                    <li><span class="color-badge recommendations-color"></span> <strong>Plano de formação unificado:</strong> Incluir Diretório Paroquial, liturgia, sacramentos</li>
+                    <li><span class="color-badge recommendations-color"></span> <strong>Programa de revitalização comunitária:</strong> Foco em comunidades menos estruturadas</li>
+                    <li><span class="color-badge recommendations-color"></span> <strong>Estratégia para juventude:</strong> Programa específico para engajar jovens</li>
+                    <li><span class="color-badge recommendations-color"></span> <strong>Sistema de comunicação paroquial:</strong> Integrar divulgação de todas as comunidades</li>
+                </ol>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Conclusões</h2>
+            
+            <div class="highlight">
+                <h3>Pastorais:</h3>
+                <p>Demonstram maturidade organizacional, mas necessitam de maior integração, formação contínua e conhecimento institucional.</p>
+            </div>
+            
+            <div class="highlight">
+                <h3>Comunidades:</h3>
+                <p>Demonstram vitalidade, mas enfrentam desafios estruturais significativos, especialmente assimetrias entre comunidades e renovação geracional.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Botões de ação -->
+    <div class="button-container">
+        <button id="exportPdf" class="action-button">
+            <span>📄</span> Exportar para PDF
+        </button>
+        <button id="printBtn" class="action-button">
+            <span>🖨️</span> Imprimir Dashboard
+        </button>
+    </div>
+    
+    <!-- Footer -->
+    <footer>
+        <p>Dashboard gerado com base na "Análise das Respostas do Questionário das Pastorais e das Comunidades da Paróquia"</p>
+        <p><strong>Paróquia São Daniel Comboni</strong> • Data de geração: <span id="currentDate"></span></p>
+    </footer>
+
+    <script>
+        // Data atual para o footer
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('pt-BR');
+        
+        // Navegação por abas
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                const tabId = button.getAttribute('data-tab');
+                
+                // Remove a classe active de todas as abas e botões
+                document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                
+                // Adiciona a classe active ao botão e conteúdo clicado
+                button.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // Gráfico de prioridades de investimento
+        const priorityCtx = document.getElementById('priorityChart').getContext('2d');
+        const priorityChart = new Chart(priorityCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Formação', 'Evangelização', 'Articulação', 'Recursos', 'Espiritualidade'],
+                datasets: [
+                    {
+                        label: 'Pastorais',
+                        data: [10, 8, 6, 5, 4],
+                        backgroundColor: '#3498db',
+                        borderColor: '#2980b9',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Comunidades',
+                        data: [8, 9, 4, 6, 3],
+                        backgroundColor: '#e74c3c',
+                        borderColor: '#c0392b',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            font: {
+                                size: 11
+                            }
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            font: {
+                                size: 11
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Gráfico de pastorais mais presentes
+        const pastoralCtx = document.getElementById('pastoralChart').getContext('2d');
+        const pastoralChart = new Chart(pastoralCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Dízimo', 'Catequese', 'Liturgia', 'Batismo', 'Família', 'Juventude', 'Menor', 'Comunicação'],
+                datasets: [{
+                    data: [17, 17, 15, 14, 12, 10, 9, 8],
+                    backgroundColor: [
+                        '#3498db', '#2ecc71', '#e74c3c', '#f39c12', 
+                        '#9b59b6', '#1abc9c', '#d35400', '#34495e'
+                    ],
+                    borderWidth: 1,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: {
+                                size: 11
+                            },
+                            padding: 15
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Gráfico de presença nas comunidades
+        const communityCtx = document.getElementById('communityChart').getContext('2d');
+        const communityChart = new Chart(communityCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Dízimo', 'Catequese', 'Batismo', 'Liturgia', 'Família', 'Juventude', 'Menor', 'Comunicação'],
+                datasets: [{
+                    label: 'Comunidades',
+                    data: [13, 13, 12, 9, 7, 6, 5, 4],
+                    backgroundColor: '#e74c3c',
+                    borderColor: '#c0392b',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 14,
+                        ticks: {
+                            font: {
+                                size: 11
+                            }
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            font: {
+                                size: 11
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Função para exportar para PDF (versão simplificada)
+        document.getElementById('exportPdf').addEventListener('click', function() {
+            alert('Para exportar como PDF, use a função de impressão do navegador e selecione "Salvar como PDF" nas opções.');
+            
+            // Alternativa: abrir página para impressão
+            window.print();
+        });
+        
+        // Função para imprimir
+        document.getElementById('printBtn').addEventListener('click', function() {
+            window.print();
+        });
+    </script>
+</body>
+</html>
